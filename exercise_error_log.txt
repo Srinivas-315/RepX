@@ -1,0 +1,20 @@
+PrismaClientValidationError: 
+Invalid `prisma.exercise.findMany()` invocation:
+
+{
+  where: {
+    OR: [
+      {
+        userId: null
+      },
+      {
+        userId: "cmsnj2yfr0013z4skd5sisbbh"
+      }
+    ]
+  },
+  orderBy: {
+    name: "asc"
+  }
+}
+
+Unknown argument `userId`. Available options are marked with ?.

@@ -1,0 +1,228 @@
+.appContainer {
+  display: flex;
+  min-height: 100dvh;
+  background-color: var(--color-bg-primary);
+}
+
+.sidebar {
+  display: none;
+  width: var(--sidebar-width);
+  background-color: var(--color-bg-secondary);
+  border-right: 1px solid var(--color-border);
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+}
+
+.sidebarHeader {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.logo {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-primary);
+  letter-spacing: -0.02em;
+}
+
+.quickActions {
+  padding: var(--space-4) var(--space-6) 0;
+}
+
+.quickActionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 40px;
+  background: var(--gradient-purple);
+  color: white;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  transition: filter var(--transition-fast), transform var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+
+.quickActionButton:hover {
+  filter: brightness(1.1);
+  box-shadow: var(--shadow-glow);
+}
+
+.quickActionButton:active {
+  transform: scale(0.97);
+}
+
+.sidebarNav {
+  flex: 1;
+  padding: var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sidebarFooter {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.navIcon {
+  margin-right: var(--space-3);
+  opacity: 0.7;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.navLink:hover {
+  background-color: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.navLink:hover .navIcon {
+  opacity: 1;
+}
+
+.navLinkActive {
+  background-color: var(--color-bg-active);
+  color: var(--color-accent-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.navLinkActive .navIcon {
+  opacity: 1;
+  color: var(--color-accent-primary);
+}
+
+.mobileHeader {
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--mobile-header-height);
+  z-index: 40;
+}
+
+.mainContent {
+  flex: 1;
+  padding-top: var(--mobile-header-height);
+  padding-bottom: calc(var(--mobile-bottom-nav-height) + 24px + env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.mobileNav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--mobile-bottom-nav-height);
+  background-color: rgba(15, 15, 20, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 50;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mobileNavLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 48px;
+  height: 100%;
+  color: var(--color-text-secondary);
+  gap: 2px;
+  transition: color var(--transition-fast);
+  padding: var(--space-1) 0;
+}
+
+.mobileIcon {
+  opacity: 0.7;
+  transition: transform var(--transition-fast);
+}
+
+.mobileLabel {
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+}
+
+.mobileNavLinkActive {
+  color: var(--color-accent-primary);
+}
+
+.mobileNavLinkActive .mobileIcon {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.fabWrapper {
+  position: relative;
+  flex: 0 0 52px;
+  display: flex;
+  justify-content: center;
+}
+
+.fab {
+  position: absolute;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-purple);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md), var(--shadow-glow);
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+/* Desktop Breakpoint */
+@media (min-width: 768px) {
+  .sidebar {
+    display: flex;
+  }
+  
+  .mobileNav,
+  .mobileHeader {
+    display: none;
+  }
+  
+  .mainContent {
+    margin-left: var(--sidebar-width);
+    padding-bottom: 0;
+  }
+}

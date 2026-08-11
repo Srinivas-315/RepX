@@ -1,0 +1,259 @@
+// RepX — Database Schema
+// Workout Tracking Application V1
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// User
+// ============================================
+
+model User {
+  id                   String   @id @default(cuid())
+  email                String   @unique
+  passwordHash         String   @map("password_hash")
+  name                 String
+  timezone             String   @default("UTC")
+  weightUnit           String   @default("kg") @map("weight_unit")
+  theme                String   @default("system")
+  avatarUrl            String?  @map("avatar_url")
+  notificationsEnabled Boolean  @default(false) @map("notifications_enabled")
+  reminderTime         String?  @map("reminder_time") // HH:mm format
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  programs          WorkoutProgram[]
+  workoutSessions   WorkoutSession[]
+  personalRecords   PersonalRecord[]
+  exercises         Exercise[]
+  bodyweightRecords BodyweightRecord[]
+  pushSubscriptions PushSubscription[]
+  achievements      UserAchievement[]
+
+  @@map("users")
+}
+
+// ============================================
+// Exercise Library (global catalog)
+// ============================================
+
+model Exercise {
+  id               String  @id @default(cuid())
+  name             String  @unique
+  primaryMuscle    String  @map("primary_muscle")
+  secondaryMuscles String? @map("secondary_muscles")
+  category         String  // compound | isolation
+  isCompound       Boolean @default(false) @map("is_compound")
+  equipment        String? // barbell, dumbbell, cable, machine, bodyweight
+  createdAt        DateTime @default(now()) @map("created_at")
+  userId           String?  @map("user_id")
+
+  programExercises ProgramExercise[]
+  exerciseLogs     ExerciseLog[]
+  personalRecords  PersonalRecord[]
+  user             User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("exercises")
+}
+
+// ============================================
+// Workout Program
+// ============================================
+
+model WorkoutProgram {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  name        String
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days ProgramDay[]
+
+  @@map("workout_programs")
+}
+
+// ============================================
+// Program Day (Mon-Sun schedule)
+// ============================================
+
+model ProgramDay {
+  id        String  @id @default(cuid())
+  programId String  @map("program_id")
+  dayOfWeek Int     @map("day_of_week") // 0=Monday, 6=Sunday
+  name      String  // e.g. "Push A"
+  emphasis  String? // e.g. "Chest emphasis"
+  isRestDay Boolean @default(false) @map("is_rest_day")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  program   WorkoutProgram   @relation(fields: [programId], references: [id], onDelete: Cascade)
+  exercises ProgramExercise[]
+  sessions  WorkoutSession[]
+
+  @@unique([programId, dayOfWeek])
+  @@map("program_days")
+}
+
+// ============================================
+// Program Exercise (exercise config per day)
+// ============================================
+
+model ProgramExercise {
+  id            String @id @default(cuid())
+  programDayId  String @map("program_day_id")
+  exerciseId    String @map("exercise_id")
+  targetSets    Int    @map("target_sets")
+  targetRepsMin Int    @map("target_reps_min")
+  targetRepsMax Int    @map("target_reps_max")
+  restSeconds   Int    @default(90) @map("rest_seconds")
+  sortOrder     Int    @default(0) @map("sort_order")
+
+  programDay   ProgramDay  @relation(fields: [programDayId], references: [id], onDelete: Cascade)
+  exercise     Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  exerciseLogs ExerciseLog[]
+
+  @@map("program_exercises")
+}
+
+// ============================================
+// Workout Session
+// ============================================
+
+model WorkoutSession {
+  id              String    @id @default(cuid())
+  userId          String    @map("user_id")
+  programDayId    String    @map("program_day_id")
+  startedAt       DateTime  @default(now()) @map("started_at")
+  completedAt     DateTime? @map("completed_at")
+  durationSeconds Int?      @map("duration_seconds")
+  notes           String?
+  status          String    @default("in_progress") // in_progress | completed | skipped
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programDay   ProgramDay    @relation(fields: [programDayId], references: [id], onDelete: Cascade)
+  exerciseLogs ExerciseLog[]
+  personalRecords PersonalRecord[]
+
+  @@map("workout_sessions")
+}
+
+// ============================================
+// Exercise Log (per-exercise in a session)
+// ============================================
+
+model ExerciseLog {
+  id                String  @id @default(cuid())
+  sessionId         String  @map("session_id")
+  exerciseId        String  @map("exercise_id")
+  programExerciseId String? @map("program_exercise_id")
+  weightKg          Float?  @map("weight_kg")
+  rir               Int?    // Reps In Reserve (0-4)
+  notes             String?
+  sortOrder         Int     @default(0) @map("sort_order")
+
+  session         WorkoutSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise        Exercise         @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  programExercise ProgramExercise? @relation(fields: [programExerciseId], references: [id], onDelete: SetNull)
+  sets            SetLog[]
+
+  @@map("exercise_logs")
+}
+
+// ============================================
+// Set Log (individual set data)
+// ============================================
+
+model SetLog {
+  id            String  @id @default(cuid())
+  exerciseLogId String  @map("exercise_log_id")
+  setNumber     Int     @map("set_number")
+  reps          Int?
+  weightKg      Float?  @map("weight_kg") // Per-set weight override (for drop sets etc.)
+  rir           Int?    // Per-set RIR override
+  isWarmup      Boolean @default(false) @map("is_warmup")
+
+  exerciseLog ExerciseLog @relation(fields: [exerciseLogId], references: [id], onDelete: Cascade)
+
+  @@unique([exerciseLogId, setNumber])
+  @@map("set_logs")
+}
+
+// ============================================
+// Personal Records
+// ============================================
+
+model PersonalRecord {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  exerciseId String   @map("exercise_id")
+  recordType String   @map("record_type") // best_weight | best_reps | best_volume | estimated_1rm
+  value      Float
+  achievedAt DateTime @default(now()) @map("achieved_at")
+  sessionId  String?  @map("session_id")
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  session  WorkoutSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, exerciseId, recordType])
+  @@map("personal_records")
+}
+
+// ============================================
+// Bodyweight Tracking
+// ============================================
+
+model BodyweightRecord {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  weightKg  Float    @map("weight_kg")
+  date      DateTime @db.Date
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@map("bodyweight_records")
+}
+
+// ============================================
+// Push Subscriptions (Reminders)
+// ============================================
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  endpoint  String
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, endpoint])
+  @@map("push_subscriptions")
+}
+
+// ============================================
+// Achievements
+// ============================================
+
+model UserAchievement {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  type       String
+  achievedAt DateTime @default(now()) @map("achieved_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@map("user_achievements")
+}

@@ -1,0 +1,60 @@
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.iconButton:hover {
+  background-color: var(--color-bg-hover);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-light);
+}
+
+.iconButton:active {
+  transform: scale(0.95);
+}
+
+.iconButton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Sizes */
+.sm {
+  width: 32px;
+  height: 32px;
+}
+
+.md {
+  width: 40px;
+  height: 40px;
+}
+
+/* Variants */
+.danger {
+  color: var(--color-accent-danger);
+}
+
+.danger:hover {
+  background-color: var(--color-accent-danger-muted);
+  border-color: rgba(248, 113, 113, 0.2);
+  color: var(--color-accent-danger);
+}
+
+.success {
+  color: var(--color-accent-success);
+}
+
+.success:hover {
+  background-color: var(--color-accent-success-muted);
+  border-color: rgba(52, 211, 153, 0.2);
+  color: var(--color-accent-success);
+}
