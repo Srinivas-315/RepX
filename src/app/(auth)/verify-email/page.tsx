@@ -1,8 +1,14 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { verifyEmailCode, resendVerificationEmail } from "@/actions/auth.actions";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import styles from "../login/page.module.css";
 
 function VerifyEmailForm() {
   const router = useRouter();
@@ -44,11 +50,11 @@ function VerifyEmailForm() {
       if (res.error) {
         setError(res.error);
       } else if (res.success) {
-        setMessage("Email verified successfully! Redirecting to login...");
+        setMessage("Email verified successfully! Redirecting...");
         setTimeout(() => {
-          router.push("/login");
+          router.push("/dashboard");
           router.refresh();
-        }, 2000);
+        }, 1500);
       }
     } catch {
       setError("An unexpected error occurred");
@@ -84,69 +90,70 @@ function VerifyEmailForm() {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto space-y-6">
-      <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold">Verify your email</h1>
-        <p className="text-gray-500">
+    <div className={styles.wrapper}>
+      <div className={styles.header}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+          <BrandLogo variant="lockup" theme="dark" size={48} />
+        </div>
+        <p className={styles.subtitle}>Verify your email</p>
+        <p style={{ color: "var(--color-text-secondary)", fontSize: "0.875rem", marginTop: "8px" }}>
           Enter the 6-digit code we sent to your email.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <label htmlFor="email" className="text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="email"
+      <Card padding="lg">
+        <form onSubmit={handleSubmit} className={styles.form}>
+          {error && <div className={styles.errorAlert}>{error}</div>}
+          {message && <div style={{ color: "var(--color-success)", padding: "12px", backgroundColor: "rgba(46, 204, 113, 0.1)", borderRadius: "var(--radius-md)", fontSize: "0.875rem", marginBottom: "16px" }}>{message}</div>}
+
+          <Input
+            label="Email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2 border rounded-md"
+            placeholder="you@example.com"
             required
+            autoComplete="email"
+            name="email"
             readOnly={!!emailParam}
           />
-        </div>
 
-        <div className="space-y-2">
-          <label htmlFor="code" className="text-sm font-medium">
-            Verification Code
-          </label>
-          <input
-            id="code"
+          <Input
+            label="Verification Code"
             type="text"
-            maxLength={6}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="w-full px-3 py-2 border rounded-md text-center text-2xl tracking-widest"
             placeholder="000000"
             required
+            maxLength={6}
+            style={{ letterSpacing: "4px", textAlign: "center", fontSize: "1.25rem" }}
           />
-        </div>
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        {message && <p className="text-sm text-green-500">{message}</p>}
+          <Button type="submit" fullWidth isLoading={isLoading} disabled={!email || code.length !== 6}>
+            Verify Email
+          </Button>
+        </form>
+      </Card>
 
-        <button
-          type="submit"
-          disabled={isLoading || !email || code.length !== 6}
-          className="w-full px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
-        >
-          {isLoading ? "Verifying..." : "Verify Email"}
-        </button>
-      </form>
-
-      <div className="text-center">
-        <button
-          type="button"
-          onClick={handleResend}
-          disabled={isLoading || resendCooldown > 0}
-          className="text-sm text-blue-600 hover:underline disabled:opacity-50 disabled:no-underline"
-        >
-          {resendCooldown > 0
-            ? `Resend code in ${resendCooldown}s`
-            : "Didn't receive a code? Resend"}
-        </button>
+      <div className={styles.footer}>
+        <p>
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={isLoading || resendCooldown > 0}
+            className={styles.link}
+            style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}
+          >
+            {resendCooldown > 0
+              ? `Resend code in ${resendCooldown}s`
+              : "Didn't receive a code? Resend"}
+          </button>
+        </p>
+        <p style={{ marginTop: "16px" }}>
+          <Link href="/login" className={styles.link}>
+            Back to login
+          </Link>
+        </p>
       </div>
     </div>
   );
@@ -154,7 +161,7 @@ function VerifyEmailForm() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="text-center py-10">Loading...</div>}>
+    <Suspense fallback={<div className={styles.wrapper}><p style={{ color: "var(--color-text-secondary)", textAlign: "center" }}>Loading...</p></div>}>
       <VerifyEmailForm />
     </Suspense>
   );

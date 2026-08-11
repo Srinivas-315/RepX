@@ -74,6 +74,12 @@ async function sendVerificationEmailInternal(email: string) {
 
 export async function registerUser(data: RegisterInput) {
   try {
+    // Validate email configuration first
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.error("Missing EMAIL_USER or EMAIL_PASS environment variables");
+      return { error: "Email configuration error. Please try again later." };
+    }
+
     // Validate input
     const validatedData = registerSchema.safeParse(data);
     

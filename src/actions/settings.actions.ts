@@ -3,9 +3,13 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
+import { redirect } from "next/navigation";
+
 export async function getProfile() {
   const session = await auth();
-  if (!session?.user?.id) throw new Error("Unauthorized");
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -34,7 +38,9 @@ export async function updateProfile(data: {
   reminderTime?: string | null;
 }) {
   const session = await auth();
-  if (!session?.user?.id) throw new Error("Unauthorized");
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
 
   // Filter out undefined fields to only update what was provided
   const updateData: Partial<typeof data> = {};
