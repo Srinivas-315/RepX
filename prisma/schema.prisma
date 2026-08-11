@@ -257,3 +257,22 @@ model UserAchievement {
   @@unique([userId, type])
   @@map("user_achievements")
 }
+
+// ============================================
+// Password Reset Tokens
+// ============================================
+
+model PasswordResetToken {
+  id         String   @id @default(cuid())
+  email      String
+  tokenHash  String   @map("token_hash")
+  attempts   Int      @default(0)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  
+  // For the final password reset authorization
+  resetToken String?  @unique @map("reset_token")
+
+  @@index([email])
+  @@map("password_reset_tokens")
+}

@@ -77,6 +77,12 @@ export default function LoginPage() {
             name="password"
           />
 
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-8px', marginBottom: '16px' }}>
+            <Link href="/forgot-password" className={styles.link} style={{ fontSize: '0.875rem' }}>
+              Forgot password?
+            </Link>
+          </div>
+
           <Button type="submit" fullWidth isLoading={isLoading}>
             Sign In
           </Button>
