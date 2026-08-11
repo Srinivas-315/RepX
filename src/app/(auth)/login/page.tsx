@@ -30,10 +30,6 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
-        if (res.error === "UNVERIFIED_EMAIL" || res.code === "UNVERIFIED_EMAIL") {
-          router.push(`/verify-email?email=${encodeURIComponent(email)}`);
-          return;
-        }
         setError("Invalid email or password");
         setIsLoading(false);
       } else {
@@ -81,11 +77,7 @@ export default function LoginPage() {
             name="password"
           />
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-8px', marginBottom: '16px' }}>
-            <Link href="/forgot-password" className={styles.link} style={{ fontSize: '0.875rem' }}>
-              Forgot password?
-            </Link>
-          </div>
+
 
           <Button type="submit" fullWidth isLoading={isLoading}>
             Sign In

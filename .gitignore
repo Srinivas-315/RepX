@@ -42,3 +42,17 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# Agent and temporary files
+/.agents/
+/.windsurf/
+AGENTS.md
+CLAUDE.md
+FINAL_V1_RELEASE.md
+New Text Document.txt
+exercise_error_log.txt
+lint_output.txt
+modal_log.txt
+skills-lock.json
+/prisma/schema.sql
+fix-indices.ts

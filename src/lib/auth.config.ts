@@ -26,9 +26,7 @@ export const authConfig = {
       const isLoggedIn = !!auth?.user;
       const isAuthPage =
         nextUrl.pathname.startsWith("/login") ||
-        nextUrl.pathname.startsWith("/register") ||
-        nextUrl.pathname.startsWith("/forgot-password") ||
-        nextUrl.pathname.startsWith("/verify-email");
+        nextUrl.pathname.startsWith("/register");
 
       if (isAuthPage) {
         if (isLoggedIn) {

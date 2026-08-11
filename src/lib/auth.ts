@@ -1,12 +1,8 @@
-import NextAuth, { CredentialsSignin } from "next-auth";
+import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
-
-class UnverifiedEmailError extends CredentialsSignin {
-  code = "UNVERIFIED_EMAIL";
-}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
@@ -37,10 +33,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (!passwordMatch) {
           return null;
-        }
-
-        if (user.emailVerified === null) {
-          throw new UnverifiedEmailError();
         }
 
         return {

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -33,9 +34,20 @@ export default function RegisterPage() {
         return;
       }
 
-      // 2. Redirect to verification page
-      router.push(`/verify-email?email=${encodeURIComponent(email)}`);
-      router.refresh();
+      // 2. Sign in and redirect to dashboard
+      const res = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (res?.error) {
+        setError("Registration successful, but failed to log in. Please go to the login page.");
+        setIsLoading(false);
+      } else {
+        router.push("/dashboard");
+        router.refresh();
+      }
     } catch {
       setError("An unexpected error occurred");
       setIsLoading(false);
