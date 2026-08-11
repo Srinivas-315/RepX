@@ -38,11 +38,11 @@ export default async function DashboardPage() {
 
   if (hasInProgress && inProgressData.session?.programDay?.exercises) {
     totalSets = inProgressData.session.programDay.exercises.reduce(
-      (sum: number, ex: any) => sum + ex.targetSets,
+      (sum: number, ex: { targetSets: number }) => sum + ex.targetSets,
       0
     );
     completedSets = inProgressData.session.exerciseLogs.reduce(
-      (sum: number, log: any) => sum + (log.sets ? log.sets.length : 0),
+      (sum: number, log: { sets?: unknown[] }) => sum + (log.sets ? log.sets.length : 0),
       0
     );
   }
@@ -78,7 +78,7 @@ export default async function DashboardPage() {
       <section className={styles.grid}>
         <Card padding="lg" variant="elevated">
           <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Today's Workout</h2>
+            <h2 className={styles.sectionTitle}>Today&apos;s Workout</h2>
             {workoutData.programDay?.isRestDay && (
               <Badge variant="success">Recovery</Badge>
             )}

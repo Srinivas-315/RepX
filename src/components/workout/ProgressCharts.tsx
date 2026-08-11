@@ -3,13 +3,13 @@
 import React, { useState, useMemo } from "react";
 import { Card } from "@/components/ui/Card";
 import { 
-  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 
 type ProgressChartsProps = {
-  workoutHistory: any[];
+  workoutHistory: Array<{ date: string; volume: number; dateStr: string }>;
   exerciseProgress: Record<string, { date: string; maxWeight: number; volume: number; name: string }[]>;
-  muscleChartData: any[];
+  muscleChartData: Array<{ muscle: string; volume: number; sets: number }>;
 };
 
 export function ProgressCharts({ workoutHistory, exerciseProgress, muscleChartData }: ProgressChartsProps) {

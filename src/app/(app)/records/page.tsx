@@ -29,7 +29,7 @@ export default async function RecordsPage() {
   });
 
   // Group by exerciseId
-  const groupedRecords: Record<string, { exerciseName: string; records: any[] }> = {};
+  const groupedRecords: Record<string, { exerciseName: string; records: typeof rawRecords }> = {};
   
   for (const record of rawRecords) {
     if (!groupedRecords[record.exerciseId]) {

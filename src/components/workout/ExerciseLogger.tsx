@@ -7,15 +7,24 @@ import styles from "./workout.module.css";
 
 type ExerciseLoggerProps = {
   sessionId: string;
-  programExercise: any;
-  currentLog?: any;
+  programExercise: {
+    id: string;
+    exercise: { name: string; id: string; primaryMuscle: string };
+    targetSets: number;
+    targetRepsMin: number;
+    targetRepsMax: number;
+  };
+  currentLog?: {
+    id: string;
+    sets: Array<{ id: string; weightKg: number | null; reps: number | null; rir: number | null; isWarmup: boolean; setNumber: number }>;
+  };
   onSetCompleted: () => void;
 };
 
 export function ExerciseLogger({ sessionId, programExercise, currentLog, onSetCompleted }: ExerciseLoggerProps) {
   const { exercise, targetSets, targetRepsMin, targetRepsMax } = programExercise;
   
-  const [prevPerformance, setPrevPerformance] = useState<any>(null);
+  const [prevPerformance, setPrevPerformance] = useState<{session: {completedAt: Date | string | null}, sets: Array<{id: string, setNumber: number, weightKg: number | null, reps: number | null, isWarmup: boolean}>} | null>(null);
   const [currentSets, setCurrentSets] = useState<SetPerformance[]>([]);
 
   useEffect(() => {
@@ -39,8 +48,8 @@ export function ExerciseLogger({ sessionId, programExercise, currentLog, onSetCo
   };
 
   let progressStatus: string | null = null;
-  if (currentSets.length > 0 && prevPerformance?.sets?.length > 0) {
-    const prevPerformances = prevPerformance.sets.map((s: any) => ({ weight: s.weightKg || 0, reps: s.reps || 0 }));
+  if (currentSets.length > 0 && prevPerformance?.sets && prevPerformance.sets.length > 0) {
+    const prevPerformances = prevPerformance.sets.map((s: { weightKg: number | null, reps: number | null }) => ({ weight: s.weightKg || 0, reps: s.reps || 0 }));
     progressStatus = evaluateProgress(prevPerformances, currentSets, targetRepsMax);
   } else if (currentSets.length > 0) {
     progressStatus = "NEW";
@@ -66,10 +75,10 @@ export function ExerciseLogger({ sessionId, programExercise, currentLog, onSetCo
       {prevPerformance && (
         <div className={styles.prevPerformance}>
           <div className={styles.prevDate}>
-            Previous: {new Date(prevPerformance.session.completedAt).toLocaleDateString()}
+            Previous: {prevPerformance.session.completedAt ? new Date(prevPerformance.session.completedAt).toLocaleDateString() : "Unknown"}
           </div>
           <div className={styles.prevSets}>
-            {prevPerformance.sets.map((s: any) => (
+            {prevPerformance.sets.map((s: { id: string, setNumber: number, weightKg: number | null, reps: number | null }) => (
               <div key={s.id} className={styles.prevSetItem}>
                 <span style={{ color: "var(--color-text-muted)" }}>{s.setNumber}:</span> {s.weightKg}kg × {s.reps}
               </div>
@@ -89,8 +98,8 @@ export function ExerciseLogger({ sessionId, programExercise, currentLog, onSetCo
       <div className={styles.setList}>
         {Array.from({ length: targetSets }).map((_, idx) => {
           const setNumber = idx + 1;
-          const prevSet = prevPerformance?.sets?.find((s: any) => s.setNumber === setNumber);
-          const currentSet = currentLog?.sets?.find((s: any) => s.setNumber === setNumber);
+          const prevSet = prevPerformance?.sets?.find((s) => s.setNumber === setNumber);
+          const currentSet = currentLog?.sets?.find((s) => s.setNumber === setNumber);
           
           return (
             <SetRow
@@ -102,11 +111,11 @@ export function ExerciseLogger({ sessionId, programExercise, currentLog, onSetCo
               isWarmup={false}
               targetRepsMin={targetRepsMin}
               targetRepsMax={targetRepsMax}
-              prevWeight={prevSet?.weightKg}
-              prevReps={prevSet?.reps}
-              currentWeight={currentSet?.weightKg}
-              currentReps={currentSet?.reps}
-              currentRir={currentSet?.rir}
+              prevWeight={prevSet?.weightKg ?? undefined}
+              prevReps={prevSet?.reps ?? undefined}
+              currentWeight={currentSet?.weightKg ?? undefined}
+              currentReps={currentSet?.reps ?? undefined}
+              currentRir={currentSet?.rir ?? undefined}
               isAlreadyCompleted={!!currentSet}
               onCompleted={(w, r) => {
                 handleSetLogged(setNumber, w, r);

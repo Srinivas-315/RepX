@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       cookies: allCookies,
       session
     });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message, stack: err.stack });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err as Error).message, stack: (err as Error).stack });
   }
 }

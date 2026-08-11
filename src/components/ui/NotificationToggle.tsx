@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { subscribePush, unsubscribePush } from "@/actions/notification.actions";
 import styles from "./NotificationToggle.module.css";
 
@@ -25,14 +25,13 @@ interface NotificationToggleProps {
 }
 
 export function NotificationToggle({ checked, onChange }: NotificationToggleProps) {
-  const [isSupported, setIsSupported] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if ("serviceWorker" in navigator && "PushManager" in window) {
-      setIsSupported(true);
+  const [isSupported] = useState(() => {
+    if (typeof window !== "undefined") {
+      return "serviceWorker" in navigator && "PushManager" in window;
     }
-  }, []);
+    return false;
+  });
+  const [error, setError] = useState<string | null>(null);
 
   const handleToggle = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const isChecked = e.target.checked;
@@ -67,8 +66,8 @@ export function NotificationToggle({ checked, onChange }: NotificationToggleProp
         await subscribePush({
           endpoint: subJson.endpoint!,
           keys: {
-            p256dh: subJson.keys?.p256dh!,
-            auth: subJson.keys?.auth!,
+            p256dh: subJson.keys?.p256dh || "",
+            auth: subJson.keys?.auth || "",
           }
         });
 

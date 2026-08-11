@@ -77,9 +77,10 @@ export async function GET(req: Request) {
                 payload
               );
               sentCount++;
-            } catch (err: any) {
+            } catch (err: unknown) {
               // If subscription is gone, delete it
-              if (err.statusCode === 410 || err.statusCode === 404) {
+              const statusCode = (err as { statusCode?: number }).statusCode;
+              if (statusCode === 410 || statusCode === 404) {
                 await prisma.pushSubscription.delete({
                   where: { id: sub.id }
                 });

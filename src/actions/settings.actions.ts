@@ -37,7 +37,7 @@ export async function updateProfile(data: {
   if (!session?.user?.id) throw new Error("Unauthorized");
 
   // Filter out undefined fields to only update what was provided
-  const updateData: Record<string, any> = {};
+  const updateData: Partial<typeof data> = {};
   if (data.name !== undefined) updateData.name = data.name;
   if (data.timezone !== undefined) updateData.timezone = data.timezone;
   if (data.weightUnit !== undefined) updateData.weightUnit = data.weightUnit;
@@ -45,7 +45,7 @@ export async function updateProfile(data: {
   if (data.notificationsEnabled !== undefined) updateData.notificationsEnabled = data.notificationsEnabled;
   if (data.reminderTime !== undefined) updateData.reminderTime = data.reminderTime;
 
-  const user = await prisma.user.update({
+  await prisma.user.update({
     where: { id: session.user.id },
     data: updateData,
   });

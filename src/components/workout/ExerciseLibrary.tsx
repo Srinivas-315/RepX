@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { deleteCustomExercise, createCustomExercise } from "@/actions/exercise.actions";
+import { Exercise } from "@prisma/client";
 
 type ExerciseLibraryProps = {
-  initialExercises: any[];
+  initialExercises: Exercise[];
   currentUserId: string;
   onSelect?: (exerciseId: string) => void;
   isSelectionMode?: boolean;
@@ -29,7 +30,6 @@ export function ExerciseLibrary({ initialExercises, currentUserId, onSelect, isS
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const muscles = ["All", ...Array.from(new Set(exercises.map(e => e.primaryMuscle)))].sort();
 
   const filteredExercises = exercises.filter(ex => {
     if (search && !ex.name.toLowerCase().includes(search.toLowerCase())) return false;

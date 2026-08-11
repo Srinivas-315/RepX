@@ -24,6 +24,7 @@ export async function getUserAchievements() {
     return { success: false, error: "Failed to fetch achievements." };
   }
 }
+import { UserAchievement } from "@prisma/client";
 
 /**
  * Evaluates conditions and unlocks achievements for the user.
@@ -31,7 +32,7 @@ export async function getUserAchievements() {
  */
 export async function evaluateAchievements(userId: string) {
   try {
-    const newlyUnlocked: any[] = [];
+    const newlyUnlocked: UserAchievement[] = [];
 
     // 1. Fetch user's existing achievements to avoid re-unlocking
     const existing = await prisma.userAchievement.findMany({

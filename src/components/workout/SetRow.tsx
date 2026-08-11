@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { logSet } from "@/actions/workout.actions";
-import { RIR_LABELS } from "@/lib/utils";
+
 import styles from "./workout.module.css";
 import { NavIcon } from "@/components/ui/NavIcon";
 
@@ -27,7 +27,6 @@ export function SetRow({
   programExerciseId,
   setNumber,
   isWarmup,
-  targetRepsMin,
   targetRepsMax,
   prevWeight,
   prevReps,

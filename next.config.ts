@@ -6,6 +6,6 @@ const nextConfig: NextConfig = {
     appIsrStatus: false,
     buildActivity: false,
   },
-} as any;
+} as unknown as NextConfig;
 
 export default nextConfig;

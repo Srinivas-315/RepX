@@ -11,8 +11,19 @@ import styles from "./workout.module.css";
 
 type WorkoutTrackerProps = {
   sessionId: string;
-  programDay: any; // We'll pass the hydrated programDay with exercises
-  exerciseLogs?: any[]; // Current session logs
+  programDay: {
+    id: string;
+    name: string | null;
+    exercises: Array<{
+      id: string;
+      exercise: { id: string; name: string; primaryMuscle: string };
+      targetSets: number;
+      targetRepsMin: number;
+      targetRepsMax: number;
+      restSeconds: number;
+    }>;
+  };
+  exerciseLogs?: Array<{ id: string; programExerciseId: string | null; exerciseId: string; sets: Array<{id: string; weightKg: number | null; reps: number | null; rir: number | null; isWarmup: boolean; setNumber: number}> }>;
   startedAt?: Date; // Original start time
 };
 
@@ -23,7 +34,16 @@ export function WorkoutTracker({ sessionId, programDay, exerciseLogs = [], start
   const [startTime] = useState<Date>(startedAt ? new Date(startedAt) : new Date());
   const [durationSeconds, setDurationSeconds] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [summaryData, setSummaryData] = useState<any>(null);
+  const [summaryData, setSummaryData] = useState<{
+    durationSeconds: number;
+    totalSets: number;
+    totalReps: number;
+    totalVolume: number;
+    exercisesCompleted: number;
+    brokenPRs?: { exerciseName: string; recordType: string; value: number; previousValue?: number | undefined; }[];
+    exerciseSummaries?: { exerciseName: string; progressStatus: string; volume: number; sets: number; }[];
+    newlyUnlockedAchievements?: { type: string; id: string; }[];
+  } | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
   const [isConfirmingFinish, setIsConfirmingFinish] = useState(false);
 
@@ -111,7 +131,7 @@ export function WorkoutTracker({ sessionId, programDay, exerciseLogs = [], start
       </header>
 
       <div className={styles.exerciseList}>
-        {programDay.exercises.map((pe: any) => {
+        {programDay.exercises.map((pe: WorkoutTrackerProps["programDay"]["exercises"][0]) => {
           const log = exerciseLogs.find((l) => l.exerciseId === pe.exercise.id);
           return (
             <ExerciseLogger

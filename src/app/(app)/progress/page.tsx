@@ -33,7 +33,7 @@ export default async function ProgressPage() {
   });
 
   // Calculate progression data
-  const workoutHistory: any[] = [];
+  const workoutHistory: Array<{ date: string; dateStr: string; volume: number }> = [];
   const exerciseProgress: Record<string, { date: string; maxWeight: number; volume: number; name: string }[]> = {};
   const muscleVolume: Record<string, { totalVolume: number; totalSets: number }> = {};
 
@@ -49,7 +49,7 @@ export default async function ProgressPage() {
 
       let logMaxWeight = 0;
       let logVolume = 0;
-      let logSets = workingSets.length;
+      const logSets = workingSets.length;
 
       workingSets.forEach((s) => {
         logVolume += s.weightKg! * s.reps!;
@@ -80,6 +80,7 @@ export default async function ProgressPage() {
 
     workoutHistory.push({
       date: dateStr,
+      dateStr: dateStr,
       volume: dailyVolume,
     });
   });

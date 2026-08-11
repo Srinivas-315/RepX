@@ -10,8 +10,8 @@ type WorkoutSummaryProps = {
     totalReps: number;
     totalVolume: number;
     exercisesCompleted: number;
-    brokenPRs?: any[];
-    exerciseSummaries?: any[];
+    brokenPRs?: Array<{exerciseName: string; recordType: string; value: number; previousValue?: number}>;
+    exerciseSummaries?: Array<{exerciseName: string; progressStatus: string; volume: number; sets: number}>;
   };
   onGoHome: () => void;
 };
@@ -29,7 +29,7 @@ export function WorkoutSummary({ summary, onGoHome }: WorkoutSummaryProps) {
         <h1 style={{ fontSize: "var(--font-size-3xl)", color: "var(--color-accent-success)", marginBottom: "var(--space-2)" }}>
           Workout Complete!
         </h1>
-        <p style={{ color: "var(--color-text-secondary)" }}>Great job crushing today's session.</p>
+        <p style={{ color: "var(--color-text-secondary)" }}>Great job crushing today&apos;s session.</p>
       </header>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
@@ -55,7 +55,7 @@ export function WorkoutSummary({ summary, onGoHome }: WorkoutSummaryProps) {
         <div style={{ marginTop: "var(--space-2)" }}>
           <h2 style={{ fontSize: "var(--font-size-lg)", color: "var(--color-text-primary)", marginBottom: "var(--space-3)" }}>Personal Records 🏆</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-            {summary.brokenPRs.map((pr: any, idx: number) => (
+            {summary.brokenPRs.map((pr: NonNullable<WorkoutSummaryProps["summary"]["brokenPRs"]>[0], idx: number) => (
               <Card key={idx} padding="md" style={{ borderLeft: "4px solid var(--color-accent-warning)", backgroundColor: "rgba(241, 196, 15, 0.05)" }}>
                 <div style={{ fontWeight: "var(--font-weight-bold)", color: "var(--color-accent-warning)", marginBottom: "var(--space-1)" }}>{pr.exerciseName}</div>
                 <div style={{ fontSize: "var(--font-size-sm)", color: "var(--color-text-secondary)" }}>
@@ -71,7 +71,7 @@ export function WorkoutSummary({ summary, onGoHome }: WorkoutSummaryProps) {
         <div style={{ marginTop: "var(--space-2)" }}>
           <h2 style={{ fontSize: "var(--font-size-lg)", color: "var(--color-text-primary)", marginBottom: "var(--space-3)" }}>Exercise Performance</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-            {summary.exerciseSummaries.map((ex: any, idx: number) => {
+            {summary.exerciseSummaries.map((ex: {exerciseName: string; progressStatus: string; volume: number; sets: number}, idx: number) => {
               // Determine badge color
               let badgeBg = "var(--color-bg-elevated)";
               let badgeColor = "var(--color-text-secondary)";

@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/Button";
 import { updateProgramExercise, removeExerciseFromDay, reorderExercises, addExerciseToDay } from "@/actions/editor.actions";
 import { ExerciseLibrary } from "./ExerciseLibrary";
 import { useRouter } from "next/navigation";
+import { Exercise } from "@prisma/client";
 
-export function WorkoutEditor({ dayId, initialExercises, allExercises, currentUserId }: { dayId: string; initialExercises: any[]; allExercises: any[]; currentUserId: string }) {
+export function WorkoutEditor({ dayId, initialExercises, allExercises, currentUserId }: { dayId: string; initialExercises: Array<{id: string, exerciseId: string, targetSets: number, targetRepsMin: number, targetRepsMax: number, restSeconds: number, exercise: {name: string, id: string, primaryMuscle: string, category: string}}>; allExercises: Exercise[]; currentUserId: string }) {
   const router = useRouter();
   const [exercises, setExercises] = useState(initialExercises);
   const [isModalOpen, setIsModalOpen] = useState(false);

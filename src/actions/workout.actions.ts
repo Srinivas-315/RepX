@@ -458,8 +458,18 @@ export async function finishWorkoutSession(
     let totalReps = 0;
     let totalVolume = 0;
 
-    const brokenPRs: any[] = [];
-    const exerciseSummaries: any[] = [];
+    const brokenPRs: Array<{
+      exerciseName: string;
+      recordType: string;
+      value: number;
+      previousValue?: number;
+    }> = [];
+    const exerciseSummaries: Array<{
+      exerciseName: string;
+      progressStatus: string;
+      volume: number;
+      sets: number;
+    }> = [];
 
     for (const log of completedSession.exerciseLogs) {
       const workingSets = log.sets.filter((s) => !s.isWarmup && s.reps && s.weightKg);

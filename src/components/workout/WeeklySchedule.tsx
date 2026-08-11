@@ -11,13 +11,32 @@ import { NavIcon } from "@/components/ui/NavIcon";
 
 const DAYS_OF_WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export function WeeklySchedule({ days, mode = "edit", currentDayOfWeek, hasInProgress, inProgressSessionId }: { days: any[]; mode?: "edit" | "view"; currentDayOfWeek?: number; hasInProgress?: boolean; inProgressSessionId?: string }) {
+type DayType = {
+  id: string;
+  programId: string;
+  dayOfWeek: number;
+  name: string;
+  emphasis: string | null;
+  isRestDay: boolean;
+  exercises: Array<{
+    id: string;
+    targetSets: number;
+    targetRepsMin: number;
+    targetRepsMax: number;
+    exercise: {
+      id: string;
+      name: string;
+    };
+  }>;
+};
+
+export function WeeklySchedule({ days, mode = "edit", currentDayOfWeek, hasInProgress, inProgressSessionId }: { days: DayType[]; mode?: "edit" | "view"; currentDayOfWeek?: number; hasInProgress?: boolean; inProgressSessionId?: string }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ name: "", emphasis: "", isRestDay: false });
   const [loading, setLoading] = useState(false);
 
-  const startEdit = (day: any) => {
+  const startEdit = (day: DayType) => {
     setEditingId(day.id);
     setEditForm({
       name: day.name,
@@ -111,7 +130,7 @@ export function WeeklySchedule({ days, mode = "edit", currentDayOfWeek, hasInPro
                   {/* List exercises if in view mode and not a rest day */}
                   {mode === "view" && !day.isRestDay && day.exercises && (
                     <div style={{ marginTop: "var(--space-3)", display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
-                      {day.exercises.map((pe: any, idx: number) => (
+                      {day.exercises.map((pe: DayType["exercises"][0], idx: number) => (
                         <div key={pe.id} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--font-size-sm)", color: "var(--color-text-secondary)" }}>
                           <div style={{ width: "20px", height: "20px", borderRadius: "50%", backgroundColor: "var(--color-bg-elevated)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", color: "var(--color-text-muted)" }}>
                             {idx + 1}

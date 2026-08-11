@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { WeeklySchedule } from "@/components/workout/WeeklySchedule";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+
 
 export default async function ProgramSchedulePage({ params }: { params: Promise<{ programId: string }> }) {
   const { programId } = await params;
@@ -19,7 +19,9 @@ export default async function ProgramSchedulePage({ params }: { params: Promise<
       days: {
         orderBy: { dayOfWeek: "asc" },
         include: {
-          exercises: true,
+          exercises: {
+            include: { exercise: { select: { id: true, name: true } } }
+          }
         }
       }
     }

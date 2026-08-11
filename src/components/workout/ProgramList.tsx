@@ -5,8 +5,9 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { createProgram, renameProgram, deleteProgram, activateProgram } from "@/actions/program.actions";
 import { useRouter } from "next/navigation";
+import { WorkoutProgram } from "@prisma/client";
 
-export function ProgramList({ initialPrograms }: { initialPrograms: any[] }) {
+export function ProgramList({ initialPrograms }: { initialPrograms: WorkoutProgram[] }) {
   const router = useRouter();
   const [programs, setPrograms] = useState(initialPrograms);
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -88,8 +89,8 @@ export function ProgramList({ initialPrograms }: { initialPrograms: any[] }) {
 
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
         {programs.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "var(--space-6)", color: "var(--color-text-muted)" }}>
-            You don't have any programs yet. Create one above!
+          <div style={{ textAlign: "center", padding: "var(--space-6)" }}>
+            <p style={{ color: "var(--color-text-muted)" }}>You don&apos;t have any programs yet.</p> Create one above!
           </div>
         ) : (
           programs.map(program => (

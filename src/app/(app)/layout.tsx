@@ -13,7 +13,7 @@ export default async function AppLayout({
     if (profile?.name) {
       userName = profile.name;
     }
-  } catch (error) {
+  } catch {
     // If not authenticated, let it fall back or let middleware handle it
   }
 

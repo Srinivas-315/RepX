@@ -13,7 +13,7 @@ export default async function AchievementsPage() {
     redirect("/login");
   }
 
-  const { success, achievements } = await getUserAchievements();
+  const { achievements } = await getUserAchievements();
   const unlockedIds = new Set(achievements?.map((a) => a.type) || []);
 
   const unlocked = achievements || [];
@@ -54,7 +54,7 @@ export default async function AchievementsPage() {
                   color: isUnlocked ? "var(--color-accent-primary)" : "var(--color-text-muted)",
                   flexShrink: 0
                 }}>
-                  <NavIcon name={def.icon as any} size={24} />
+                  <NavIcon name={def.icon as React.ComponentProps<typeof NavIcon>["name"]} size={24} />
                 </div>
                 
                 <div style={{ flex: 1 }}>

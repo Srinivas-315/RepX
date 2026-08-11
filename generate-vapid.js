@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const webpush = require("web-push");
 const vapidKeys = webpush.generateVAPIDKeys();
 

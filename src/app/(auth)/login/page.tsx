@@ -36,8 +36,8 @@ export default function LoginPage() {
         router.push("/dashboard");
         router.refresh();
       }
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred");
+    } catch (err: unknown) {
+      setError((err as Error).message || "An unexpected error occurred");
       setIsLoading(false);
     }
   };
@@ -85,7 +85,7 @@ export default function LoginPage() {
 
       <div className={styles.footer}>
         <p>
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/register" className={styles.link}>
             Sign up
           </Link>

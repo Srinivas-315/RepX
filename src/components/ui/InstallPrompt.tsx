@@ -1,23 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function InstallPrompt() {
-  const [isIOS, setIsIOS] = useState(false);
-  const [isStandalone, setIsStandalone] = useState(false);
-
-  useEffect(() => {
-    // Detect iOS
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIosDevice);
-
-    // Detect if running in standalone mode (installed)
-    const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || 
-                             ('standalone' in window.navigator && (window.navigator as any).standalone);
-    setIsStandalone(isStandaloneMode);
-  }, []);
+  const [isIOS] = useState(() => {
+    if (typeof window !== "undefined") {
+      const userAgent = window.navigator.userAgent.toLowerCase();
+      return /iphone|ipad|ipod/.test(userAgent);
+    }
+    return false;
+  });
+  
+  const [isStandalone] = useState(() => {
+    if (typeof window !== "undefined") {
+      return window.matchMedia('(display-mode: standalone)').matches || 
+             ('standalone' in window.navigator && !!(window.navigator as Record<string, unknown>).standalone);
+    }
+    return false;
+  });
 
   if (isStandalone || !isIOS) {
     return null; // Don't show if already installed or not on iOS
@@ -37,7 +38,7 @@ export function InstallPrompt() {
       <div>
         <strong>Install RepX</strong>
         <p style={{ margin: "4px 0 0 0", color: "var(--color-text-secondary)" }}>
-          Tap the Share button and select "Add to Home Screen" for the best experience.
+          Tap the Share button and select &quot;Add to Home Screen&quot; for the best experience.
         </p>
       </div>
     </div>
