@@ -34,20 +34,9 @@ export default function RegisterPage() {
         return;
       }
 
-      // 2. Log them in immediately
-      const signInResult = await signIn("credentials", {
-        redirect: false,
-        email,
-        password,
-      });
-
-      if (signInResult?.error) {
-        setError("Account created, but failed to log in automatically");
-        setIsLoading(false);
-      } else {
-        router.push("/dashboard");
-        router.refresh();
-      }
+      // 2. Redirect to verification page
+      router.push(`/verify-email?email=${encodeURIComponent(email)}`);
+      router.refresh();
     } catch {
       setError("An unexpected error occurred");
       setIsLoading(false);

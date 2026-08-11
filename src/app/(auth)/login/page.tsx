@@ -30,6 +30,10 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
+        if (res.error === "UNVERIFIED_EMAIL" || res.code === "UNVERIFIED_EMAIL") {
+          router.push(`/verify-email?email=${encodeURIComponent(email)}`);
+          return;
+        }
         setError("Invalid email or password");
         setIsLoading(false);
       } else {

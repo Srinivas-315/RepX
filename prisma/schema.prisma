@@ -14,9 +14,10 @@ datasource db {
 // ============================================
 
 model User {
-  id                   String   @id @default(cuid())
-  email                String   @unique
-  passwordHash         String   @map("password_hash")
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  emailVerified        DateTime? @map("email_verified")
+  passwordHash         String    @map("password_hash")
   name                 String
   timezone             String   @default("UTC")
   weightUnit           String   @default("kg") @map("weight_unit")
@@ -275,4 +276,20 @@ model PasswordResetToken {
 
   @@index([email])
   @@map("password_reset_tokens")
+}
+
+// ============================================
+// Email Verification Tokens
+// ============================================
+
+model EmailVerificationToken {
+  id         String   @id @default(cuid())
+  email      String
+  tokenHash  String   @map("token_hash")
+  attempts   Int      @default(0)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  
+  @@index([email])
+  @@map("email_verification_tokens")
 }
