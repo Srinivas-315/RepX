@@ -5,7 +5,7 @@ import { z } from "zod";
 import crypto from "crypto";
 
 const verifyCodeSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().transform((val) => val.toLowerCase().trim()),
   code: z.string().length(6),
 });
 

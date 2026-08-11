@@ -5,7 +5,7 @@ import nodemailer from "nodemailer";
 import { z } from "zod";
 
 const forgotPasswordSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().transform((val) => val.toLowerCase().trim()),
 });
 
 export async function POST(req: Request) {
