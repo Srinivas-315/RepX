@@ -50,7 +50,7 @@ function VerifyEmailForm() {
           router.refresh();
         }, 2000);
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred");
     } finally {
       setIsLoading(false);
@@ -76,7 +76,7 @@ function VerifyEmailForm() {
         setMessage("A new verification code has been sent to your email");
         setResendCooldown(60);
       }
-    } catch (err) {
+    } catch {
       setError("Failed to resend verification email");
     } finally {
       setIsLoading(false);
