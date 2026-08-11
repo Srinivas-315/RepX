@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { getProfile } from "@/actions/settings.actions";
 import { SettingsForm } from "./SettingsForm";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Settings | RepX",
@@ -8,11 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default async function SettingsPage() {
-  const profile = await getProfile();
+  try {
+    const profile = await getProfile();
 
-  return (
-    <main>
-      <SettingsForm initialProfile={profile} />
-    </main>
-  );
+    return (
+      <main>
+        <SettingsForm initialProfile={profile} />
+      </main>
+    );
+  } catch (error) {
+    redirect("/login");
+  }
 }
