@@ -52,7 +52,9 @@ async function sendVerificationEmailInternal(email: string) {
   }
 
   const transporter = nodemailer.createTransport({
-    service: "gmail",
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
     auth: {
       user: emailFrom,
       pass: process.env.EMAIL_PASS,
